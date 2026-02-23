@@ -1,0 +1,117 @@
+const express = require("express");
+const sqlite3 = require("sqlite3").verbose();
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const cors = require("cors");
+
+const app = express();
+const db = new sqlite3.Database("./database.db");
+const SECRET = process.env.JWT_SECRET;
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static("public"));
+
+/* ----------------- DATABASE SETUP ----------------- */
+
+db.serialize(() => {
+  db.run(`
+    CREATE TABLE IF NOT EXISTS teams (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT UNIQUE,
+      password TEXT
+    )
+  `);
+
+  db.run(`
+    CREATE TABLE IF NOT EXISTS matches (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      teamA TEXT,
+      teamB TEXT,
+      scoreA INTEGER,
+      scoreB INTEGER
+    )
+  `);
+});
+
+/* ----------------- REGISTER ----------------- */
+
+app.post("/register", async (req, res) => {
+  const { name, password } = req.body;
+  const hashed = await bcrypt.hash(password, 10);
+
+  db.run(
+    "INSERT INTO teams (name, password) VALUES (?,?)",
+    [name, hashed],
+    function (err) {
+      if (err) return res.status(400).json({ error: "Team existiert!" });
+      res.json({ message: "Team registriert!" });
+    }
+  );
+});
+
+/* ----------------- LOGIN ----------------- */
+
+app.post("/login", (req, res) => {
+  const { name, password } = req.body;
+
+  db.get("SELECT * FROM teams WHERE name = ?", [name], async (err, team) => {
+    if (!team) return res.status(400).json({ error: "Nicht gefunden" });
+
+    const valid = await bcrypt.compare(password, team.password);
+    if (!valid) return res.status(400).json({ error: "Falsches Passwort" });
+
+    const token = jwt.sign({ name: team.name }, SECRET);
+    res.json({ token });
+  });
+});
+
+/* ----------------- ADD MATCH (AUTH) ----------------- */
+
+app.post("/add-match", (req, res) => {
+  const token = req.headers.authorization;
+  if (!token) return res.status(403).json({ error: "Nicht autorisiert" });
+
+  try {
+    jwt.verify(token, SECRET);
+  } catch {
+    return res.status(403).json({ error: "Ungültiges Token" });
+  }
+
+  const { teamA, teamB, scoreA, scoreB } = req.body;
+
+  db.run(
+    "INSERT INTO matches (teamA, teamB, scoreA, scoreB) VALUES (?,?,?,?)",
+    [teamA, teamB, scoreA, scoreB],
+    () => res.json({ message: "Match gespeichert" })
+  );
+});
+
+/* ----------------- GET TABLE ----------------- */
+
+app.get("/table", (req, res) => {
+  db.all("SELECT * FROM matches", [], (err, matches) => {
+    const table = {};
+
+    matches.forEach(m => {
+      if (!table[m.teamA]) table[m.teamA] = { played:0, wins:0, points:0 };
+      if (!table[m.teamB]) table[m.teamB] = { played:0, wins:0, points:0 };
+
+      table[m.teamA].played++;
+      table[m.teamB].played++;
+
+      if (m.scoreA > m.scoreB) {
+        table[m.teamA].wins++;
+        table[m.teamA].points += 3;
+      } else {
+        table[m.teamB].wins++;
+        table[m.teamB].points += 3;
+      }
+    });
+
+    res.json(table);
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server läuft auf Port ${PORT}`));
