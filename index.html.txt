@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VALORANT Champions League</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo">VCL</div>
+    <div class="burger" id="burger">☰</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#teams">Teams</a></li>
+      <li><a href="#matches">Matches</a></li>
+      <li><a href="#stats">Stats</a></li>
+      <li><a href="#ranking">Tabelle</a></li>
+      <li><a href="#join">Join</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <h1>VALORANT CHAMPIONS LEAGUE</h1>
+    <p>Deutschlands kompetitive Community Liga</p>
+    <a href="#join" class="btn-primary">Jetzt bewerben</a>
+  </div>
+</section>
+
+<section id="teams" class="container">
+  <h2>Unsere Teams</h2>
+  <div class="team-grid">
+    <div class="team-card"><h3>Team Phoenix</h3></div>
+    <div class="team-card"><h3>Team Nova</h3></div>
+    <div class="team-card"><h3>Team Apex</h3></div>
+  </div>
+</section>
+
+<section id="ranking" class="container">
+  <h2>Aktuelle Tabelle</h2>
+  <table id="rankingTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Team</th>
+        <th>Spiele</th>
+        <th>Siege</th>
+        <th>Niederlagen</th>
+        <th>Punkte</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="container">
+  <h2>Admin Panel (Ergebnis eintragen)</h2>
+  <div class="admin-box">
+    <select id="teamA"></select>
+    <input type="number" id="scoreA" placeholder="Score A">
+    <select id="teamB"></select>
+    <input type="number" id="scoreB" placeholder="Score B">
+    <button onclick="addMatch()">Speichern</button>
+  </div>
+</section>
+
+<section id="join" class="container">
+  <h2>Werde Teil der Liga</h2>
+  <a href="https://discord.gg/" class="btn-primary">Discord beitreten</a>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 VCL - Community Liga</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

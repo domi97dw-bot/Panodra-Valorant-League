@@ -1,0 +1,62 @@
+const teams = [
+  { name: "Team Phoenix", played: 0, wins: 0, losses: 0, points: 0 },
+  { name: "Team Nova", played: 0, wins: 0, losses: 0, points: 0 },
+  { name: "Team Apex", played: 0, wins: 0, losses: 0, points: 0 }
+];
+
+const rankingTable = document.querySelector("#rankingTable tbody");
+const teamASelect = document.getElementById("teamA");
+const teamBSelect = document.getElementById("teamB");
+
+function init() {
+  teams.forEach(team => {
+    teamASelect.add(new Option(team.name, team.name));
+    teamBSelect.add(new Option(team.name, team.name));
+  });
+  updateTable();
+}
+
+function updateTable() {
+  rankingTable.innerHTML = "";
+  teams.sort((a,b) => b.points - a.points);
+
+  teams.forEach((team, index) => {
+    rankingTable.innerHTML += `
+      <tr>
+        <td>${index+1}</td>
+        <td>${team.name}</td>
+        <td>${team.played}</td>
+        <td>${team.wins}</td>
+        <td>${team.losses}</td>
+        <td>${team.points}</td>
+      </tr>
+    `;
+  });
+}
+
+function addMatch() {
+  const teamA = teamASelect.value;
+  const teamB = teamBSelect.value;
+  const scoreA = parseInt(document.getElementById("scoreA").value);
+  const scoreB = parseInt(document.getElementById("scoreB").value);
+
+  if(teamA === teamB) return alert("Teams müssen unterschiedlich sein!");
+
+  const tA = teams.find(t => t.name === teamA);
+  const tB = teams.find(t => t.name === teamB);
+
+  tA.played++; 
+  tB.played++;
+
+  if(scoreA > scoreB){
+    tA.wins++; tA.points += 3;
+    tB.losses++;
+  } else {
+    tB.wins++; tB.points += 3;
+    tA.losses++;
+  }
+
+  updateTable();
+}
+
+init();
